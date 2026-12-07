@@ -28,7 +28,7 @@ function Posters({ isEditing }) {
       .then((res) => res.json())
       .then((data) =>
         setPosters(
-          Array.isArray(data) ? data.sort((a, b) => a.year - b.year) : [],
+          Array.isArray(data) ? data.sort((a, b) => b.year - a.year) : [],
         ),
       )
 
