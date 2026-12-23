@@ -22,7 +22,8 @@
   transition: transform 230ms ease-in-out;
 
   &__img {
-    width: auto;
+    object-fit: cover;
+    width: 13rem;
     height: 13rem;
     border: 1px solid #00000065;
     margin: 5px 15px;
