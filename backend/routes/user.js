@@ -15,7 +15,14 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
 })
 
-router.post('/signup', authLimiter, userCtrl.signup)
+// Signup désactivé en production (ou si DISABLE_SIGNUP=true) :
+// un seul compte admin est nécessaire, ne pas laisser créer des comptes publiquement
+router.post('/signup', authLimiter, (req, res, next) => {
+  if (process.env.NODE_ENV === 'production' || process.env.DISABLE_SIGNUP === 'true') {
+    return res.status(403).json({ error: 'Création de compte désactivée.' })
+  }
+  next()
+}, userCtrl.signup)
 router.post('/login', authLimiter, userCtrl.login)
 router.post('/logout', auth, userCtrl.logout)
 router.post('/ping', auth, ping)
