@@ -39,9 +39,9 @@
     justify-content: center;
     color: $secondary-color;
     margin-bottom: 10px;
-    margin-top: -5px;
+    margin-top: 5px;
     margin-left: 7%;
-    font-size: clamp(1rem, 1vw, 1.1rem);
+    font-size: clamp(0.7rem, 1vw, 0.8rem);
     &--count {
       margin-left: 5px;
       color: $secondary-color;
@@ -139,7 +139,7 @@
 
 @media (max-width: 768px) {
   .Footer {
-    flex-direction: column;
+    flex-direction: column-reverse;
     width: 100%;
     &__txt {
       width: 100%;
@@ -181,7 +181,8 @@
       margin: 0;
       width: 90%;
       margin-left: 5%;
-      font-size: clamp(0.9rem, 1vw, 1.1rem);
+      margin-top: 20px;
+      font-size: 0.7rem;
     }
 
     &__logo {

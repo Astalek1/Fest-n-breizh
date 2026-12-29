@@ -55,12 +55,7 @@ function Footer({ isEditing }) {
           <h2 className="Footer__copyright">
             Fest'n Breizh - 2026 - tous droits réservés
           </h2>
-          {visits !== null && (
-            <p className="Footer__visits">
-              Nombre de visites :{' '}
-              <span className="Footer__visits--count">{visits}</span>
-            </p>
-          )}
+
           <div className={`Footer__infos ${isEditing ? 'edit-mode' : ''}`}>
             <Link className="Footer__contact" to="/Contact">
               Contact
@@ -79,6 +74,12 @@ function Footer({ isEditing }) {
               Connexion
             </Link>
           </div>
+          {visits !== null && (
+            <p className="Footer__visits">
+              Nombre de visites :{' '}
+              <span className="Footer__visits--count">{visits}</span>
+            </p>
+          )}
         </div>
         <div className={`Footer__logo ${isEditing ? 'edit-mode' : ''}`}>
           <a
