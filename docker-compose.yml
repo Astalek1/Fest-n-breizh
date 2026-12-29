@@ -64,33 +64,7 @@ services:
         limits:
           memory: 128m
 
-  # --- MongoDB local OPTIONNEL ---
-  # L'app utilise MongoDB Atlas (MONGO_URI dans .env).
-  # Ce service n'est utile que si tu veux une base locale (dev/test).
-  # Pour l'activer : docker compose --profile local-mongo up -d
-  mongo:
-    image: mongo:8.0
-    profiles:
-      - local-mongo
-    restart: unless-stopped
-    environment:
-      - MONGO_INITDB_ROOT_USERNAME=mongo-fnb
-      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_LOCAL_PASSWORD:?set MONGO_LOCAL_PASSWORD in .env}
-      - MONGO_INITDB_DATABASE=mongo_fnb
-    volumes:
-      - mongo-data:/data/db
-    # jamais exposé publiquement
-    expose:
-      - "27017"
-    networks:
-      - dokploy-network
-    deploy:
-      resources:
-        limits:
-          memory: 1g
-
-volumes:
-  mongo-data:
+# La base est sur MongoDB Atlas (MONGO_URI dans .env) — pas de service mongo local.
 
 networks:
   dokploy-network:
