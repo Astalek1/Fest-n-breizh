@@ -5,16 +5,16 @@ function About() {
     <article className="about">
       <h1 className="about__title">À propos de Fest'n Breizh.</h1>
       <p className="about__txt">
-        Fondé en 2009, Fest'n Breizh est un fest-noz annuel rennais. Cet
-        événement se déroule généralement aux alentours du mois de mai et se
-        situe soit à la salle de l’Étage du Liberté, soit à la salle de la Cité.
-        Fruit d'une collaboration entre l'association Grain de Sel (association
-        de la formation IUT Carrières Sociales de l'Université de Rennes 1) et
-        du Cercle Celtique de Rennes (assurant la coordination de événement),
-        Fest'n Breizh est à l'origine un événement de promotion des cultures
-        musicales bretonnes "par et pour les jeunes" cherche à sensibiliser le
-        jeune public rennais de non-initié aux richesses des musique
-        traditionnels contemporaine. <br />
+        Fondé en 2009, Fest'n Breizh est un fest-noz annuel rennais.
+        Initialement organisé en mars, cet événement se déroule désormais au
+        cours du mois de mai, soit à l’Étage du Liberté, soit à la salle de la
+        Cité. Fruit d'une collaboration entre l'association Grain de Sel
+        (association de la formation IUT Carrières Sociales de l'Université de
+        Rennes 1) et du Cercle Celtique de Rennes (assurant la coordination de
+        événement), Fest'n Breizh est à l'origine un événement de promotion des
+        cultures musicales bretonnes "par et pour les jeunes" cherche à
+        sensibiliser le jeune public rennais de non-initié aux richesses des
+        musique traditionnels contemporaine. <br />
         <br />
         <img
           className="about__img"

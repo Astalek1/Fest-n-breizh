@@ -4,7 +4,7 @@
   margin: 15px;
   font-size: clamp(1.2rem, 2vw, 1.4rem);
   &--txt {
-    padding: 50px 40px;
+    padding: 2rem 4rem;
     padding-bottom: 0;
     font-size: clamp(1rem, 1.2vw, 1.1rem);
   }
@@ -13,13 +13,34 @@
 .photo__container {
   display: flex;
   flex-wrap: wrap;
-  justify-content: start;
+  justify-content: center;
   padding: 60px;
 }
 
 .photo {
+  position: relative;
   margin: 10px;
   transition: transform 230ms ease-in-out;
+  &__figcaption {
+    position: absolute;
+    height: 4rem;
+    right: 1rem;
+    bottom: 0.4rem;
+    left: 1rem;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    background: rgba(0, 0, 0, 0.541);
+    color: $secondary-color;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    border-radius: 0 0 8px 8px;
+  }
 
   &__img {
     object-fit: cover;
@@ -36,22 +57,24 @@
   &__caption {
     width: 100%;
     height: auto;
-    font-size: 0.6rem;
+    font-size: 0.8rem;
     display: flex;
     position: relative;
-    bottom: 15px;
-    left: 20px;
+    bottom: 10px;
+    left: 10px;
     margin: 0;
     font-size: clamp(0.4rem, 0.6vw, 0.7rem);
+    -webkit-text-stroke: 0.1px black;
   }
   &__title {
     width: 100%;
     text-decoration: none;
     display: flex;
     position: relative;
-    left: 20px;
-    padding-bottom: 8px;
+    left: 10px;
+    padding-bottom: 10px;
     font-size: clamp(0.7rem, 1vw, 0.9rem);
+    -webkit-text-stroke: 0.2px black;
   }
 }
 
@@ -60,6 +83,9 @@
   cursor: pointer;
   transform: scale(1.05);
   transition: transform 100ms ease-in-out;
+  .photo__figcaption {
+    opacity: 1;
+  }
 }
 
 /* Styles pour le modal */
@@ -129,11 +155,6 @@
     margin: 10px;
     transition: transform 230ms ease-in-out;
 
-    &__img {
-      width: auto;
-      max-height: 12rem;
-      margin: 5px 15px;
-    }
     &__title {
       left: 20px;
       padding-bottom: 8px;

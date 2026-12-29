@@ -24,7 +24,7 @@ function Photos({ isEditing }) {
   useEffect(() => {
     fetch('https://fnb-backend.dokku.festnbreizh.bzh/api/gallery/photos')
       .then((res) => res.json())
-      .then((data) => setPhotos(Array.isArray(data) ? data : []))
+      .then((data) => setPhotos(Array.isArray(data) ? [...data].reverse() : []))
 
       .catch((err) => console.error(err))
   }, [])
@@ -160,11 +160,9 @@ function Photos({ isEditing }) {
           Fest'n Breizh. Elles témoignent des concerts, des rencontres et des
           nombreux moments de convivialité qui font la richesse de l'événement.
           <br />
+          <br />
           Nous remercions chaleureusement toutes les personnes qui ont contribué
           à capturer et à partager ces précieux souvenirs.
-          <br />
-          <br />
-          Cliquez sur une photo pour l'afficher.
         </p>
       </div>
       {isEditing && (
@@ -215,8 +213,6 @@ function Photos({ isEditing }) {
               src={item.urlSmall}
               alt={`photo ${item.title}`}
               className="photo__img"
-              //width="1200"
-              //height="800"
             />
             <figcaption className="photo__figcaption">
               <h2 className="photo__title">{item.title}</h2>

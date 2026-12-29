@@ -170,8 +170,6 @@ function Posters({ isEditing }) {
           <br /> Parcourez cette collection qui retrace l'histoire de
           l'événement au fil des années et découvrez l'évolution de son univers
           graphique.
-          <br />
-          <br /> Cliquez sur une affiche pour l'agrandire.
         </p>
       </div>
       {isEditing && (
