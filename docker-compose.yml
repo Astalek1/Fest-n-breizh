@@ -1,0 +1,97 @@
+# ============================================================
+# Fest'n Breizh — stack pour Dokploy
+# Déploiement : importer ce fichier dans Dokploy (Compose),
+# ou en CLI : docker compose -f docker-compose.yml up -d
+#
+# Le TLS (Let's Encrypt) et le reverse proxy sont gérés par le
+# Traefik de Dokploy via les labels ci-dessous.
+# ============================================================
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env                      # NE PAS commiter ce fichier (déjà dans .gitignore)
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - DISABLE_SIGNUP=true
+      # CORS_ORIGIN doit correspondre au domaine public du frontend
+      - CORS_ORIGIN=https://fnb.festnbreizh.bzh
+    networks:
+      - dokploy-network
+    labels:
+      - "traefik.enable=true"
+      # API backend (HTTPS, Let's Encrypt via Dokploy)
+      - "traefik.http.routers.fnb-backend.rule=Host(`fnb-backend.festnbreizh.bzh`)"
+      - "traefik.http.routers.fnb-backend.entrypoints=websecure"
+      - "traefik.http.routers.fnb-backend.tls.certresolver=letsencrypt"
+      - "traefik.http.services.fnb-backend.loadbalancer.server.port=5000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - dokploy-network
+    labels:
+      - "traefik.enable=true"
+      # Site public (HTTPS, Let's Encrypt via Dokploy)
+      - "traefik.http.routers.fnb-frontend.rule=Host(`fnb.festnbreizh.bzh`)"
+      - "traefik.http.routers.fnb-frontend.entrypoints=websecure"
+      - "traefik.http.routers.fnb-frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.services.fnb-frontend.loadbalancer.server.port=80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:80/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+  # --- MongoDB local OPTIONNEL ---
+  # L'app utilise MongoDB Atlas (MONGO_URI dans .env).
+  # Ce service n'est utile que si tu veux une base locale (dev/test).
+  # Pour l'activer : docker compose --profile local-mongo up -d
+  mongo:
+    image: mongo:8.0
+    profiles:
+      - local-mongo
+    restart: unless-stopped
+    environment:
+      - MONGO_INITDB_ROOT_USERNAME=mongo-fnb
+      - MONGO_INITDB_ROOT_PASSWORD=${MONGO_LOCAL_PASSWORD:?set MONGO_LOCAL_PASSWORD in .env}
+      - MONGO_INITDB_DATABASE=mongo_fnb
+    volumes:
+      - mongo-data:/data/db
+    # jamais exposé publiquement
+    expose:
+      - "27017"
+    networks:
+      - dokploy-network
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+
+volumes:
+  mongo-data:
+
+networks:
+  dokploy-network:
+    external: true   # réseau créé par Dokploy ; en CLI pur, retirer 'external' et Dokploy créera le réseau

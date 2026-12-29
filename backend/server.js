@@ -39,15 +39,10 @@ const allowedOrigins = ['http://localhost:5173', process.env.CORS_ORIGIN].filter
 app.use(
   cors({
     origin(origin, callback) {
-      // Rejeter les requêtes sans origin en production (curl, scripts, etc.)
-      if (!origin) {
-        return callback(
-          process.env.NODE_ENV === 'production'
-            ? new Error('Not allowed by CORS')
-            : null,
-          process.env.NODE_ENV !== 'production',
-        )
-      }
+      // Requête sans en-tête Origin (healthcheck, curl, server-to-server) :
+      // autorisée — un navigateur envoie toujours Origin en cross-origin,
+      // donc l'absence d'Origin ne peut pas être une attaque CSRF.
+      if (!origin) return callback(null, true)
 
       if (allowedOrigins.includes(origin)) {
         return callback(null, true)
