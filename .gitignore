@@ -1,2 +1,10 @@
 .vscode/
 .prettierrc
+backups/
+*.tar.gz
+.env
+.env.*
+! .env.template
+node_modules/
+dist/
+*.log

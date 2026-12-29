@@ -89,6 +89,8 @@ function Login({ setIsEditing }) {
           type="text"
           name="username"
           placeholder="nom de l'utilisateur"
+          autoComplete="username"
+          maxLength={50}
           value={username}
           onChange={(e) => setUsername(e.target.value.trim())}
         />
@@ -98,9 +100,10 @@ function Login({ setIsEditing }) {
         <input
           id="password"
           className="formulaire__connexion--login"
-          type="text"
+          type="password"
           name="password"
-          placeholder="mots de passe"
+          placeholder="mot de passe"
+          autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />

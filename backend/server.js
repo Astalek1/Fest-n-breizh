@@ -25,15 +25,29 @@ dotenv.config()
 
 const app = express()
 app.use(helmet())
-app.use(express.json())
+app.use(express.json({ limit: '1mb' }))
+
+// Derrière un proxy (Dokku/nginx), nécessaire pour que les rate limiters
+// identifient correctement chaque client
+app.set('trust proxy', 1)
 
 // Middlewares
-const allowedOrigins = ['http://localhost:5173', process.env.CORS_ORIGIN]
+const allowedOrigins = ['http://localhost:5173', process.env.CORS_ORIGIN].filter(
+  Boolean,
+)
 
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin) return callback(null, true)
+      // Rejeter les requêtes sans origin en production (curl, scripts, etc.)
+      if (!origin) {
+        return callback(
+          process.env.NODE_ENV === 'production'
+            ? new Error('Not allowed by CORS')
+            : null,
+          process.env.NODE_ENV !== 'production',
+        )
+      }
 
       if (allowedOrigins.includes(origin)) {
         return callback(null, true)
@@ -75,14 +89,17 @@ app.use((req, res, next) => {
 
 // Middleware global de gestion des erreurs
 app.use((err, req, res, next) => {
-  console.error('Erreur serveur :', err.stack)
-  res.status(500).json({ error: 'Erreur serveur (500)' })
+  console.error('Erreur serveur :', err.message)
+  // Ne jamais exposer les détails internes au client
+  const status = err.status || err.statusCode || 500
+  res.status(status).json({ error: 'Erreur serveur' })
 })
 
 connectDB()
 
 // Démarrage serveur
 const PORT = process.env.PORT || 5000
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`API running on http://localhost:${PORT}`)
+const HOST = process.env.HOST || '0.0.0.0'
+app.listen(PORT, HOST, () => {
+  console.log(`API running on ${HOST}:${PORT}`)
 })
