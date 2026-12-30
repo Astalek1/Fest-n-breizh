@@ -81,6 +81,7 @@ function Contact() {
           aria-label="nom / Prénom"
           type="text"
           placeholder="Nom / Prénom"
+          maxLength={100}
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
@@ -90,6 +91,7 @@ function Contact() {
           aria-label="adresse email"
           type="email"
           placeholder="Adresse email"
+          maxLength={254}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -109,6 +111,7 @@ function Contact() {
         <textarea
           aria-label="zone de texte"
           placeholder="Votre message"
+          maxLength={5000}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           required

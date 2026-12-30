@@ -6,8 +6,6 @@ import Announcement from '../models/Announcements.js'
 import Gallery from '../models/Gallery.js'
 
 export const isFileInUse = async (fileId) => {
-  console.log('isFileInUse check:', fileId)
-
   if (!fileId) return false
 
   const checks = await Promise.all([
@@ -20,7 +18,6 @@ export const isFileInUse = async (fileId) => {
     }),
     Gallery.exists({ mediaFileIdSmall: fileId }),
   ])
-  console.log('isFileInUse results:', checks)
 
   return checks.some(Boolean)
 }

@@ -1,12 +1,6 @@
 import imagekit from '../config/imageKit.js'
 
 export const resolveMedia = async (media, file, folder, cleanName) => {
-  console.log('DEBUG resolveMedia input:', {
-    hasFile: !!file,
-    hasBuffer: !!file?.buffer,
-    folder,
-    cleanName,
-  })
   try {
     // 0. Si le fichier contient déjà une URL (cas déjà uploadé / traité)
     if (file?.url && file?.fileId) {
@@ -17,15 +11,17 @@ export const resolveMedia = async (media, file, folder, cleanName) => {
         fileIdSmall: file.fileIdSmall || null,
       }
     }
-    // 1. Si c’est une URL directe (non upload)
+    // 1. Si c’est une URL directe (non upload) — uniquement http/https autorisé
     if (typeof media === 'string') {
       try {
-        new URL(media)
-        return {
-          url: media,
-          urlSmall: null,
-          fileId: null,
-          fileIdSmall: null,
+        const parsed = new URL(media)
+        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+          return {
+            url: media,
+            urlSmall: null,
+            fileId: null,
+            fileIdSmall: null,
+          }
         }
       } catch {
         // Pas une URL valide → on continue

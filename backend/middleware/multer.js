@@ -7,7 +7,14 @@ const fileFilter = (req, file, cb) => {
   else cb(new Error('Seules les images sont autorisées'), false)
 }
 
-const upload = multer({ storage, fileFilter })
+const upload = multer({
+  storage,
+  fileFilter,
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10 Mo max par fichier
+    files: 25, // max 25 fichiers par requête
+  },
+})
 
 // Export par défaut : l'objet multer (comme avant, pour compatibilité globale)
 export default upload

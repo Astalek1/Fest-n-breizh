@@ -33,10 +33,6 @@ export const createEdition = async (req, res) => {
     const uploadedArtistFiles = req.files?.artistFiles || []
     let fileCursor = 0
 
-    uploadedArtistFiles.forEach((f, i) =>
-      console.log(`artistFiles[${i}] →`, f.originalname),
-    )
-
     for (const [index, artistData] of (editionData.artists || []).entries()) {
       const needsFile =
         artistData.mediaType !== 'video' &&
@@ -60,10 +56,6 @@ export const createEdition = async (req, res) => {
     const guestDocs = []
     const uploadedGuestFiles = req.files?.guestFiles || []
     fileCursor = 0
-
-    uploadedGuestFiles.forEach((f, i) =>
-      console.log(`guestFiles[${i}] →`, f.originalname),
-    )
 
     for (const [index, guestData] of (editionData.guests || []).entries()) {
       const needsFile =
@@ -99,8 +91,8 @@ export const createEdition = async (req, res) => {
       edition: newEdition,
     })
   } catch (error) {
-    console.log('Erreur createEdition :', error)
-    res.status(500).json({ error: 'Erreur serveur (createEdition)' })
+    console.error('Erreur createEdition :', error.message)
+    res.status(500).json({ error: 'Erreur serveur' })
   }
 }
 

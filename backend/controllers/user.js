@@ -4,47 +4,77 @@ import User from '../models/User.js'
 
 export const signup = async (req, res) => {
   try {
-    const hash = await bcrypt.hash(req.body.password, 10)
+    const { username, password } = req.body
+
+    if (
+      !username ||
+      typeof username !== 'string' ||
+      username.trim().length < 3 ||
+      username.trim().length > 50
+    ) {
+      return res.status(400).json({
+        error: "Nom d'utilisateur invalide (3 à 50 caractères requis).",
+      })
+    }
+
+    if (
+      !password ||
+      typeof password !== 'string' ||
+      password.length < 8 ||
+      password.length > 128
+    ) {
+      return res.status(400).json({
+        error: 'Mot de passe invalide (8 à 128 caractères requis).',
+      })
+    }
+
+    const hash = await bcrypt.hash(password, 12)
     const user = new User({
-      username: req.body.username,
+      username: username.trim(),
       password: hash,
     })
     await user.save()
     res.status(201).json({ message: 'Utilisateur créé !' })
   } catch (error) {
     if (error.code === 11000) {
-      // Gestion user déjà utilisé
-      return res.status(400).json({ error: "nom d'utilisateur déjà utilisé !" })
+      return res.status(400).json({ error: "Nom d'utilisateur déjà utilisé." })
     }
-    res.status(500).json({ error })
+    console.error('Erreur signup :', error.message)
+    res.status(500).json({ error: 'Erreur serveur' })
   }
 }
 
 export const login = async (req, res) => {
   try {
-    const user = await User.findOne({ username: req.body.username })
-    if (!user) {
-      return res.status(401).json({ error: 'Utilisateur non trouvé !' })
+    const { username, password } = req.body
+
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Identifiants requis.' })
     }
 
-    const valid = await bcrypt.compare(req.body.password, user.password)
+    const user = await User.findOne({ username: String(username).trim() })
+    // Message générique pour éviter l'énumération d'utilisateurs
+    if (!user) {
+      return res.status(401).json({ error: 'Identifiants incorrects.' })
+    }
+
+    const valid = await bcrypt.compare(String(password), user.password)
     if (!valid) {
-      return res.status(401).json({ error: 'Mot de passe incorrect !' })
+      return res.status(401).json({ error: 'Identifiants incorrects.' })
     }
 
     const TIMEOUT = 10000 // 10 secondes
 
     if (user.tokenActif) {
       const inactive = Date.now() - user.lastSeen > TIMEOUT
-      console.log('lastSeen :', user.lastSeen)
       if (!inactive) {
         return res.status(403).json({
-          error: 'Utilisateur déjà connecté !',
+          error: 'Utilisateur déjà connecté ailleurs.',
         })
       }
-
       user.tokenActif = null
     }
+
     const token = jwt.sign({ userId: user._id }, process.env.TOKEN_SECRET, {
       expiresIn: '24h',
     })
@@ -59,24 +89,18 @@ export const login = async (req, res) => {
       token: token,
     })
   } catch (error) {
-    res.status(500).json({ error })
+    console.error('Erreur login :', error.message)
+    res.status(500).json({ error: 'Erreur serveur' })
   }
 }
 
 export const ping = async (req, res) => {
   try {
-    console.log('PING reçu')
-
-    console.log('req.auth :', req.auth)
-
     if (!req.auth || !req.auth.userId) {
-      console.log('userId manquant')
-      return res.status(401).json({ error: 'userId manquant' })
+      return res.status(401).json({ error: 'Non authentifié' })
     }
 
     const user = await User.findById(req.auth.userId)
-
-    console.log('user trouvé :', user)
 
     if (!user) {
       return res.status(401).json({ error: 'Utilisateur non trouvé' })
@@ -87,18 +111,25 @@ export const ping = async (req, res) => {
 
     res.status(200).json({ message: 'OK' })
   } catch (error) {
-    console.error('ERREUR PING :', error)
-    res.status(500).json({ error: 'Erreur ping' })
+    console.error('Erreur ping :', error.message)
+    res.status(500).json({ error: 'Erreur serveur' })
   }
 }
 
 export const logout = async (req, res) => {
   try {
-    req.user.tokenActif = null
-    await req.user.save()
-    console.log('Token avant suppression :', req.user.tokenActif)
+    const user = await User.findById(req.auth.userId)
+    if (!user) {
+      return res.status(401).json({ error: 'Utilisateur non trouvé' })
+    }
+
+    user.tokenActif = null
+    user.lastSeen = null
+    await user.save()
+
     res.status(200).json({ message: 'Déconnexion réussie' })
   } catch (error) {
-    res.status(500).json({ error: 'Erreur de déconnexion' })
+    console.error('Erreur logout :', error.message)
+    res.status(500).json({ error: 'Erreur serveur' })
   }
 }
